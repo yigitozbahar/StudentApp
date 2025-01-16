@@ -1,0 +1,103 @@
+@* @page "/deletestudent"
+@using System.ComponentModel.DataAnnotations
+@using StudentUI.Models
+@using StudentUI.Service.Abstract
+@inject NavigationManager Navigation
+@inject ITeacherService _studentService
+
+<MudGrid Class="mud-height-full d-flex justify-center align-center">
+    <MudItem xs="12" sm="6">
+        <MudPaper Class="pa-4">
+            <MudForm @ref="form" @bind-IsValid="@success" @bind-Errors="@errors">
+                <MudTextField T="string" Label="Öğrenci Numarası" 
+                              @bind-Value="studentId" 
+                              Required="true" 
+                              RequiredError="Öğrenci numarasını girin!" 
+                              Immediate="true"
+                              OnBlur="FetchStudentDetails" />
+                <MudText Typo="Typo.body2" Class="mt-4">
+                    @if (!string.IsNullOrEmpty(studentDetails))
+                    {
+                        <MudText Color="Color.Info">@studentDetails</MudText>
+                    }
+                    else if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <MudText Color="Color.Error">@errorMessage</MudText>
+                    }
+                </MudText>
+                <div class="d-flex align-center justify-space-between mt-4">
+                    <MudCheckBox T="bool" Label="Silme işlemini onaylıyorum."  
+                                 @bind-Value="isConfirmed" />
+                    <MudButton Variant="Variant.Filled" 
+                               Color="Color.Primary" 
+                               Disabled="@(!success || string.IsNullOrEmpty(studentDetails))" 
+                               OnClick="DeleteStudentById"
+                               Class="ml-auto">Sil</MudButton>
+                </div>
+            </MudForm>   
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private MudForm? form;
+    private string studentId = string.Empty;
+    private string studentDetails = string.Empty;
+    private bool isConfirmed;
+    private bool success;
+    private string[] errors = { };
+    private string? errorMessage;
+
+    private async Task FetchStudentDetails()
+    {
+        if (string.IsNullOrEmpty(studentId))
+        {
+            studentDetails = string.Empty;
+            errorMessage = null;
+            return;
+        }
+
+        try
+        {
+            var student = await _studentService.GetStudentByIdAsync(int.Parse(studentId));
+
+            if (student != null)
+            {
+                studentDetails = $"Ad Soyad: {student.FirstName} {student.LastName}, Email: {student.Email}";
+                errorMessage = null;
+            }
+            else
+            {
+                studentDetails = string.Empty;
+                errorMessage = "Bu numaraya sahip öğrenci bulunamadı.";
+            }
+        }
+        catch (Exception ex)
+        {
+            studentDetails = string.Empty;
+            errorMessage = $"Bir hata oluştu: {ex.Message}";
+        }
+    }
+
+    private async Task DeleteStudentById()
+    {
+        try
+        {
+            if (!isConfirmed)
+            {
+                errorMessage = "Lütfen silme işlemini onaylayın.";
+                return;
+            }
+
+            await _studentService.DeleteStudentAsync(int.Parse(studentId));
+            studentDetails = string.Empty;
+            errorMessage = null;
+            Navigation.NavigateTo("/studentlist");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Silme işlemi başarısız: {ex.Message}";
+        }
+    }
+}
+ *@

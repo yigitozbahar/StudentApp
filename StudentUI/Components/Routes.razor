@@ -1,0 +1,17 @@
+﻿<CascadingAuthenticationState>
+<Router AppAssembly="typeof(Program).Assembly"> 
+    <Found Context="routeData">
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+            <Authorizing>
+                <text>Auhtorize işlemi yapılıyor.</text>
+            </Authorizing>
+
+            <NotAuthorized>
+                <text>Authorize olunamadı.</text>
+            </NotAuthorized>
+        </AuthorizeRouteView>
+    </Found>
+</Router>
+</CascadingAuthenticationState>

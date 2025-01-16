@@ -1,0 +1,106 @@
+﻿@page "/courses"
+@using Microsoft.AspNetCore.Authorization
+@using StudentUI.Service.Abstract
+@using StudentUI.Models
+@using Dialog
+@inject HttpClient Http
+@inject MudBlazor.ISnackbar Snackbar
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@attribute [Authorize]
+
+<MudContainer>
+        <MudText Typo="Typo.h4" Class="mb-4 py-2">Kurslar</MudText>
+     <MudGrid Class="mt-4">
+        <MudItem xs="8">
+            <MudTextField @bind-Value="searchText" Placeholder="Kurs adı veya öğretmen adı ara..." Style="height: 40px;"
+                          Variant="Variant.Outlined" Class="mt-0 justify-content-center" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                          Immediate="true" @onkeypress="Enter" />
+        </MudItem>
+        <MudItem xs="4">
+            <MudButton Color="Color.Primary" Style="height: 40px; width: 90px;" Variant="Variant.Filled" class="mb-4" OnClick="FilterCourses">Ara</MudButton>
+        </MudItem>
+    </MudGrid>
+    <MudGrid>
+        @if (courses == null || courses.Count == 0)
+        {
+            <MudText>Aktif bir kurs mevcut değil.</MudText>
+        }
+        else
+        {
+            @foreach (var course in filteredCourses)
+            {
+                <MudItem xs="12" sm="6" md="4">
+                    <MudCard Class="mb-4">
+                        <MudCardHeader>
+                            <CardHeaderContent>
+                                <MudText Typo="Typo.h6">@course.Name</MudText>
+                            </CardHeaderContent>
+                        </MudCardHeader>
+                        <MudCardContent>
+                            <MudText Typo="Typo.body1">
+                                @course.TeacherName
+                            </MudText>
+                            <MudText Typo="Typo.body1">
+                                @course.Description
+                            </MudText>
+                        </MudCardContent>
+                        <MudCardActions>
+                            <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="@(() => GoToDetails(course.Id))">
+                                Detaylar
+                            </MudButton>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            }
+        }
+    </MudGrid>
+</MudContainer>
+
+@code {
+    [Inject] private ICourseService _courseService { get; set; } = null!;
+    private string searchText = string.Empty;
+    private List<CourseDTO> filteredCourses = new();
+    private List<CourseDTO> courses;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {  
+            courses = await _courseService.GetAllCoursesAsync();
+            filteredCourses = new List<CourseDTO>(courses);
+        }
+        catch
+        {
+            Console.WriteLine("veri alınamadı");
+        }
+    }
+
+    private void GoToDetails(int courseId)
+    {
+        NavigationManager.NavigateTo($"/courses/details/{courseId}");
+    }
+
+    [Inject] NavigationManager NavigationManager { get; set; }
+
+    private void FilterCourses()
+    {
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            filteredCourses = new List<CourseDTO>(courses);
+        }
+        else
+        {
+            filteredCourses = courses.Where(course =>
+                course.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase)
+            ).ToList();
+        }
+    }
+    public async void Enter(KeyboardEventArgs e)
+    {
+        if (e.Code == "Enter" || e.Code == "NumpadEnter")
+        {
+            FilterCourses();
+        }
+    }
+}
+

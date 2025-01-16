@@ -1,0 +1,76 @@
+﻿@page "/register-teacher"
+@layout StudentUI.Components.Layout.MainLayout
+@using Microsoft.AspNetCore.Http
+@using StudentUI.Models
+@using MudBlazor
+@using StudentUI.Service.Abstract
+@inject HttpClient Http
+@inject NavigationManager navigationManager
+@inject Blazored.LocalStorage.ILocalStorageService localStorage
+@inject IKeyInterceptorService KeyInterceptorFactory
+
+
+<MudCard Class="mt-5" Style="max-width: 400px; margin: auto; padding: 20px;" Elevation="4">
+    <MudText Typo="Typo.h5" Align="Align.Center">Öğretmen Kayıt</MudText>
+    <MudCardContent>
+        <MudTextField @bind-Value="model.Name" Label="İsim Soyisim" For="@(() => model.Name)" Margin="Margin.Dense" InputType="@InputType.Text"></MudTextField>
+        <MudTextField @bind-Value="model.Email" Label="Email" For="@(() => model.Email)" Margin="Margin.Dense" InputType="@InputType.Email" />
+        <MudTextField @bind-Value="model.Password" Label="Şifre" For="@(() => model.Password)" Margin="Margin.Dense"
+                      InputType="@InputType.Password" />
+        <MudCardActions>
+            <MudButton ButtonType="ButtonType.Submit" Disabled="@_processing" Variant="Variant.Filled" Color="Color.Primary" Class="mt-4" FullWidth="false" @onclick="HandleValidSubmit">
+                @if (_processing)
+                {
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    <MudText Class="ms-2">Kayıt</MudText>
+                }
+                else
+                {
+                    <MudText>Kayıt</MudText>
+                }
+            </MudButton>
+        </MudCardActions>
+    </MudCardContent>
+    <MudText Typo="Typo.body2"
+             Align="Align.Center"
+             Color="@color">
+        @errorMessage
+    </MudText>
+</MudCard>
+
+
+@code {
+    private string errorMessage = string.Empty;
+    private MudForm form;
+    private MudBlazor.Color color;
+    private RegisterUser model = new RegisterUser();
+    private IKeyInterceptorService _keyInterceptor;
+    private bool _processing = false;
+
+    [Inject] private IAdminService _adminService { get; set; } = null!;
+
+    private async Task HandleValidSubmit()
+    {
+        _processing = true;
+
+        var isAuthenticated = await _adminService.RegisterTeacher(model.Email, model.Password, model.Name);
+
+
+        if (isAuthenticated.Success == true)
+        {
+            color = Color.Success;
+            errorMessage = isAuthenticated.Message;
+
+            navigationManager.NavigateTo("/userlist");
+
+
+        }
+        else
+        {
+            color = Color.Error;
+            errorMessage = isAuthenticated.Message;
+
+            _processing = false;
+        }
+    }
+}

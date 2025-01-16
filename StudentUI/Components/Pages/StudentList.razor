@@ -1,0 +1,184 @@
+﻿@* @page "/list"
+@using StudentUI.Service.Abstract
+@using StudentUI.Models
+@using Dialog
+@using MudBlazor
+@inject HttpClient Http
+@inject MudBlazor.ISnackbar Snackbar
+@inject MudBlazor.IDialogService DialogService
+
+
+<MudGrid Class="mud-height-full mud-width-full justify-center align-center">
+	<MudItem xs="12" sm="8">
+		<MudSpacer />
+		<MudText Typo="Typo.caption">
+			@($"Toplam {students.Count} Öğrenci Listeleniyor.")
+		</MudText>
+		<MudDataGrid T="Students"
+					 Filterable="false"
+					 Class="mt-4"
+					 Dense="true"
+					 Virtualize="true"
+					 VirtualizeServerData="@VirtualizeServerData" Style="height: 600px; max-height: 600px; overflow-y: hidden;">
+			<Columns>
+				<PropertyColumn Property="x => x.StudentId" Title="Öğrenci No" Editable="false" />
+				<PropertyColumn Property="x => x.FirstName" Title="Adı" />
+				<PropertyColumn Property="x => x.LastName" Title="Soyadı" />
+				<PropertyColumn Property="x => x.Email" Title="E-Posta" />
+				<TemplateColumn Title="Düzenle" CellClass="justify-center">
+					<CellTemplate Context="student">
+						<MudIconButton Size="@Size.Small"
+									   Icon="@Icons.Material.Outlined.Edit"
+									   OnClick="@(() => OpenEditDialog(student.Item))" />
+					</CellTemplate>
+				</TemplateColumn>
+				<TemplateColumn Title="Sil" CellClass="justify-center">
+					<CellTemplate Context="student">
+						<MudIconButton Icon="@Icons.Material.Filled.Delete"
+									   Color="Color.Error"
+									   Size="Size.Small"
+									   OnClick="@(()  => OpenDeleteDialog(student.Item.StudentId))" />
+					</CellTemplate>
+				</TemplateColumn>
+			</Columns>
+			<RowLoadingContent>
+				<tr class="mud-table-row">
+					<td class="mud-table-cell" colspan="1000">
+						Loading...
+					</td>
+				</tr>
+			</RowLoadingContent>
+		</MudDataGrid>
+	</MudItem>
+</MudGrid> 
+
+
+
+@code {
+	private List<Student> students = new List<Student>();
+	private List<Student> filteredStudents = new List<Student>();
+	private string _searchString = string.Empty;
+	private bool isLoading = true;
+	[Inject] private IStudentService _studentService { get; set; } = null!;
+	private List<string> _events = new List<string>();
+	private Func<Student, bool> _quickFilter => x =>
+		{
+			if (string.IsNullOrWhiteSpace(_searchString))
+				return true;
+
+			if (!string.IsNullOrEmpty(x.FirstName) && x.FirstName.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+				return true;
+
+			if (!string.IsNullOrEmpty(x.LastName) && x.LastName.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+				return true;
+
+			return false;
+		};
+
+	private async Task<GridData<Student>> VirtualizeServerData(GridStateVirtualize<Student> gsv, CancellationToken ct)
+	{
+		try
+		{
+			var res = await _studentService.GetStudentsByPageAsync(gsv.StartIndex, gsv.Count);
+			if (res?.IsSuccess == true && res.Data != null && res.Data.Any())
+			{
+				return new GridData<Student>
+					{
+						Items = res.Data,
+						TotalItems = res.TotalCount
+					};
+			}
+			else
+				return new GridData<Student>
+					{
+						Items = [],
+						TotalItems = 0
+					};
+		}
+		catch (TaskCanceledException)
+		{
+			return new GridData<Student>
+				{
+					Items = [],
+					TotalItems = 0
+				};
+		}
+	}
+
+	protected override async Task OnInitializedAsync()
+	{
+		try
+		{
+			students = await _studentService.GetAllStudentsAsync();
+			// filteredStudents = students;
+		}
+		catch
+		{
+			Console.WriteLine("Veri alınamadı");
+		}
+		finally
+		{
+			isLoading = false;
+		}
+	}
+
+	private async Task OpenDeleteDialog(int studentId)
+	{
+		var parameters = new DialogParameters { ["StudentId"] = studentId };
+		var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small };
+
+		var dialog = DialogService.Show<DeleteStudentDialog>("Öğrenciyi sil", parameters, options);
+		var result = await dialog.Result;
+
+		if (result is not null && !result.Canceled)
+		{
+			await DeleteStudent(studentId);
+		}
+	}
+	private async Task DeleteStudent(int studentId)
+	{
+		try
+		{
+			await _studentService.DeleteStudentAsync(studentId);
+			students.RemoveAll(s => s.StudentId == studentId);
+			filteredStudents.RemoveAll(s => s.StudentId == studentId);
+			Snackbar.Add("Öğrenci başarıyla silindi.", MudBlazor.Severity.Success);
+		}
+		catch (Exception ex)
+		{
+			Console.WriteLine($"Silme işlemi başarısız: {ex.Message}");
+		}
+	}
+
+	private async Task OpenEditDialog(Student student)
+	{
+		var parameters = new DialogParameters { ["Student"] = student };
+		var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small };
+
+		var dialog = DialogService.Show<EditStudentDialog>("Öğrenci Düzenle", parameters, options);
+		var result = await dialog.Result;
+
+		if (result is not null && !result.Canceled && result.Data is Student updatedStudent)
+		{
+			await UpdateStudent(updatedStudent);
+		}
+	}
+	private async Task UpdateStudent(Student updatedStudent)
+	{
+		try
+		{
+			await _studentService.UpdateStudentAsync(updatedStudent);
+
+			var index = students.FindIndex(s => s.StudentId == updatedStudent.StudentId);
+			if (index >= 0)
+			{
+				students[index] = updatedStudent;
+			}
+		}
+		catch (Exception ex)
+		{
+			Console.WriteLine($"Güncelleme sırasında hata: {ex.Message}");
+		}
+	}
+}
+ *@

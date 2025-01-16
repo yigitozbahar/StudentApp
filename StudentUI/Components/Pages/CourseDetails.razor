@@ -1,0 +1,164 @@
+﻿@page "/courses/details/{CourseId:int}"
+@using Microsoft.AspNetCore.Authorization
+@using StudentUI.Models
+@using StudentUI.Service.Abstract
+@using System.Security.Claims
+@inject HttpClient Http
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@attribute [Authorize]
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-4">
+    <MudStack Row="false">
+        <MudCard>
+            <MudCardHeader>
+                <MudText Typo="Typo.h4">@courseDetails.courseName</MudText>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudText Typo="Typo.h6">@courseDetails.description</MudText>
+                <MudText Typo="Typo.caption">Oluşturan: @courseDetails.teacherName</MudText>
+            </MudCardContent>
+        </MudCard>
+        <MudCard>
+            <MudCardContent>
+                <MudTable Items="@studentList">
+                    <ToolBarContent>
+                        <MudStack Row="true" Spacing="10">
+                            <MudText Typo="Typo.h5">Öğrenci Listesi</MudText>
+                                <AuthorizeView Context="studentContext" Policy="StudentOnly">
+                                <MudButton Color="buttonColor" Variant="Variant.Filled" OnClick="HandleCourseAction">
+                                    @buttonText
+                                </MudButton>
+                                </AuthorizeView>
+                                <AuthorizeView Context="teacherContext" Policy="TeacherOnly">
+                                    <MudButton Color="Color.Warning" Variant="Variant.Filled" Disabled="@isNotCreator">Güncelle</MudButton>
+                                <MudButton Color="Color.Error" Variant="Variant.Filled" Disabled="@isNotCreator">Kursu Sil</MudButton>
+                                </AuthorizeView>
+                        </MudStack>
+                    </ToolBarContent>
+                    <HeaderContent>
+                        <SelectColumn T="StudentForCourseDetailDTO"/>
+                        <MudTh><MudTableSortLabel SortBy="new Func<StudentForCourseDetailDTO, object>(x=> x.Name)">Adı Soyadı</MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel SortBy="new Func<StudentForCourseDetailDTO, object>(x=> x.Email)">E-Posta</MudTableSortLabel></MudTh>
+                    </HeaderContent>
+                    <RowTemplate Context="row">
+                        <MudTd DataLabel="isim">
+                            @row.Name
+                        </MudTd>
+                        <MudTd DataLabel="eposta">
+                            @row.Email
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudCardContent>
+        </MudCard>
+    </MudStack>
+</MudContainer>
+
+@code {
+    [Parameter]
+    public int CourseId { get; set; }
+    private bool isNotCreator;
+    private bool isTeacher;
+    private bool isStudent;
+    private CourseDetailsDTO courseDetails { get; set; } = new();
+    private List<StudentForCourseDetailDTO> studentList { get; set; } = new();
+    [Inject] private ICourseService _courseService { get; set; } = null!;
+    [Inject] private IStudentService _studentService { get; set; }
+    bool isInCourse = false;
+    private string buttonText = "Kursa Katıl";
+    private Color buttonColor;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        isTeacher = user.IsInRole("\"Teacher\"");
+        isStudent = user.IsInRole("\"Student\"");
+
+        await LoadPage();
+    }
+
+    private async Task LoadPage()
+    {
+
+        var course = await _courseService.GetCourseDetails(CourseId);
+        if (course != null)
+        {
+            courseDetails = course;
+        }
+
+        var students = await _courseService.GetStudentForCourseDetail(CourseId);
+        if (students != null && students.Any())
+        {
+            studentList = students;
+        }
+        else
+        {
+            studentList = new List<StudentForCourseDetailDTO>();
+        }
+        if(isStudent)
+        {
+            isInCourse = await _studentService.IsInCourseAsync(CourseId);
+            UpdateButton(); 
+            StateHasChanged();
+        }
+        if(isTeacher)
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            var rawId = user.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+            var cleanedId = rawId?.Replace("\\", "").Trim('"');
+
+            if(cleanedId == course.teacherId)
+            {
+                isNotCreator = false;
+            }
+            else
+            {
+                isNotCreator = true;
+            }
+
+        }
+    }
+
+    private void UpdateButton()
+    {
+        buttonText = isInCourse ? "Kurstan Ayrıl" : "Kursa Katıl";
+        buttonColor = isInCourse ? Color.Error : Color.Primary;
+    }
+
+    private async Task HandleCourseAction()
+    {
+        if (isInCourse)
+        {
+            var result = await _studentService.LeaveCourseAsync(CourseId);
+            if (result != null)
+            {
+                isInCourse = false;
+                Snackbar.Add("Kurstan başarıyla ayrıldınız!", Severity.Info);
+            }
+            else
+            {
+                Snackbar.Add("Kurstan ayrılma işlemi başarısız oldu.", Severity.Error);
+            }
+        }
+        else
+        {
+            var result = await _studentService.JoinCourseAsync(CourseId);
+
+            if (result != null)
+            {
+                isInCourse = true;
+                Snackbar.Add("Kursa başarıyla katıldınız!", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add("Kursa katılma işlemi başarısız oldu.", Severity.Error);
+            }
+        }
+
+        LoadPage();
+    }
+}

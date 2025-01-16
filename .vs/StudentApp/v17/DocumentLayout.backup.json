@@ -1,0 +1,158 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A873916C-AE93-43E9-A56D-1A41311DB1ED}|StudentUI\\StudentUI.csproj|c:\\users\\testi\\onedrive\\masa\u00FCst\u00FC\\studentappidentity\\studentui\\components\\pages\\mycoursesforteacher.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{A873916C-AE93-43E9-A56D-1A41311DB1ED}|StudentUI\\StudentUI.csproj|solutionrelative:studentui\\components\\pages\\mycoursesforteacher.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A873916C-AE93-43E9-A56D-1A41311DB1ED}|StudentUI\\StudentUI.csproj|c:\\users\\testi\\onedrive\\masa\u00FCst\u00FC\\studentappidentity\\studentui\\components\\pages\\courselist.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{A873916C-AE93-43E9-A56D-1A41311DB1ED}|StudentUI\\StudentUI.csproj|solutionrelative:studentui\\components\\pages\\courselist.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B63B66F8-3BBC-4CF0-A604-47ECE89D577E}|StudentApi\\StudentApi.csproj|c:\\users\\testi\\onedrive\\masa\u00FCst\u00FC\\studentappidentity\\studentapi\\controllers\\teachercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B63B66F8-3BBC-4CF0-A604-47ECE89D577E}|StudentApi\\StudentApi.csproj|solutionrelative:studentapi\\controllers\\teachercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A873916C-AE93-43E9-A56D-1A41311DB1ED}|StudentUI\\StudentUI.csproj|c:\\users\\testi\\onedrive\\masa\u00FCst\u00FC\\studentappidentity\\studentui\\service\\concrete\\teacherservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A873916C-AE93-43E9-A56D-1A41311DB1ED}|StudentUI\\StudentUI.csproj|solutionrelative:studentui\\service\\concrete\\teacherservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A873916C-AE93-43E9-A56D-1A41311DB1ED}|StudentUI\\StudentUI.csproj|c:\\users\\testi\\onedrive\\masa\u00FCst\u00FC\\studentappidentity\\studentui\\service\\concrete\\courseservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A873916C-AE93-43E9-A56D-1A41311DB1ED}|StudentUI\\StudentUI.csproj|solutionrelative:studentui\\service\\concrete\\courseservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A873916C-AE93-43E9-A56D-1A41311DB1ED}|StudentUI\\StudentUI.csproj|c:\\users\\testi\\onedrive\\masa\u00FCst\u00FC\\studentappidentity\\studentui\\service\\abstract\\icourseservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A873916C-AE93-43E9-A56D-1A41311DB1ED}|StudentUI\\StudentUI.csproj|solutionrelative:studentui\\service\\abstract\\icourseservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A873916C-AE93-43E9-A56D-1A41311DB1ED}|StudentUI\\StudentUI.csproj|c:\\users\\testi\\onedrive\\masa\u00FCst\u00FC\\studentappidentity\\studentui\\components\\app.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{A873916C-AE93-43E9-A56D-1A41311DB1ED}|StudentUI\\StudentUI.csproj|solutionrelative:studentui\\components\\app.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 244,
+          "SelectedChildIndex": 11,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:2:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{a80febb4-e7e0-4147-b476-21aaf2453969}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1150386875:0:{bf84ea66-d821-4dba-b1b1-2777d8574775}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1:0:{fabf9319-47eb-497e-b8f6-d9f73fba5f55}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "CourseService.cs",
+              "DocumentMoniker": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentUI\\Service\\Concrete\\CourseService.cs",
+              "RelativeDocumentMoniker": "StudentUI\\Service\\Concrete\\CourseService.cs",
+              "ToolTip": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentUI\\Service\\Concrete\\CourseService.cs",
+              "RelativeToolTip": "StudentUI\\Service\\Concrete\\CourseService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-01-15T14:11:40.133Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "ICourseService.cs",
+              "DocumentMoniker": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentUI\\Service\\Abstract\\ICourseService.cs",
+              "RelativeDocumentMoniker": "StudentUI\\Service\\Abstract\\ICourseService.cs",
+              "ToolTip": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentUI\\Service\\Abstract\\ICourseService.cs",
+              "RelativeToolTip": "StudentUI\\Service\\Abstract\\ICourseService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAuwAYAAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-01-15T14:11:24.748Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "TeacherController.cs",
+              "DocumentMoniker": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentApi\\Controllers\\TeacherController.cs",
+              "RelativeDocumentMoniker": "StudentApi\\Controllers\\TeacherController.cs",
+              "ToolTip": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentApi\\Controllers\\TeacherController.cs",
+              "RelativeToolTip": "StudentApi\\Controllers\\TeacherController.cs",
+              "ViewState": "AgIAAAUAAAAAAAAAAAAAAC0AAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-01-15T14:10:31.532Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "App.razor",
+              "DocumentMoniker": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentUI\\Components\\App.razor",
+              "RelativeDocumentMoniker": "StudentUI\\Components\\App.razor",
+              "ToolTip": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentUI\\Components\\App.razor",
+              "RelativeToolTip": "StudentUI\\Components\\App.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAABJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-01-15T14:10:18.273Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "TeacherService.cs",
+              "DocumentMoniker": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentUI\\Service\\Concrete\\TeacherService.cs",
+              "RelativeDocumentMoniker": "StudentUI\\Service\\Concrete\\TeacherService.cs",
+              "ToolTip": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentUI\\Service\\Concrete\\TeacherService.cs",
+              "RelativeToolTip": "StudentUI\\Service\\Concrete\\TeacherService.cs",
+              "ViewState": "AgIAABwAAAAAAAAAAAAAADIAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-01-15T14:07:34.36Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "MyCoursesForTeacher.razor",
+              "DocumentMoniker": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentUI\\Components\\Pages\\MyCoursesForTeacher.razor",
+              "RelativeDocumentMoniker": "StudentUI\\Components\\Pages\\MyCoursesForTeacher.razor",
+              "ToolTip": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentUI\\Components\\Pages\\MyCoursesForTeacher.razor",
+              "RelativeToolTip": "StudentUI\\Components\\Pages\\MyCoursesForTeacher.razor",
+              "ViewState": "AgIAABUAAAAAAAAAAAAAAA4AAACFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-01-15T14:05:00.646Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "CourseList.razor",
+              "DocumentMoniker": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentUI\\Components\\Pages\\CourseList.razor",
+              "RelativeDocumentMoniker": "StudentUI\\Components\\Pages\\CourseList.razor",
+              "ToolTip": "C:\\Users\\testi\\OneDrive\\Masa\u00FCst\u00FC\\StudentAppIdentity\\StudentUI\\Components\\Pages\\CourseList.razor",
+              "RelativeToolTip": "StudentUI\\Components\\Pages\\CourseList.razor",
+              "ViewState": "AgIAACwAAAAAAAAAAAAwwEQAAAAvAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-01-15T13:57:23.036Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

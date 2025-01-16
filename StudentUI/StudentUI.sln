@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.002.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StudentUI", "StudentUI.csproj", "{9F50EF91-D15D-4D63-9366-7B27AC6BFCEE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9F50EF91-D15D-4D63-9366-7B27AC6BFCEE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F50EF91-D15D-4D63-9366-7B27AC6BFCEE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F50EF91-D15D-4D63-9366-7B27AC6BFCEE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F50EF91-D15D-4D63-9366-7B27AC6BFCEE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {62DB8F8B-46C6-482B-B8AA-DD55E8D5844A}
+	EndGlobalSection
+EndGlobal

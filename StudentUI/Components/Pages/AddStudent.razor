@@ -1,0 +1,102 @@
+@* @page "/addstudent"
+@using System.ComponentModel.DataAnnotations
+@using OfficeOpenXml
+@using System.IO
+@using StudentUI.Models
+@using StudentUI.Service.Abstract
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@inject ITeacherService _studentService
+
+<EditForm Model="@newStudent" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    
+    <MudGrid Class="mud-height-full d-flex justify-center align-center">
+        <MudItem xs="12" sm="8" md="6" lg="5">
+
+            <MudCard>
+                <MudCardContent>
+                    <MudText Typo="Typo.subtitle2">Excel Dosyasını Yükleyin</MudText>
+                    <InputFile OnChange="HandleFileChange" />
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton ButtonType="ButtonType.Button" Variant="Variant.Filled" Color="Color.Secondary" @onclick="HandleExcelSubmit">Yükle</MudButton>
+                </MudCardActions>
+            </MudCard>
+
+            <MudCard Class="mt-3">
+                <MudCardContent>
+                    <MudTextField Label="Adı" T="string" @bind-Value="newStudent.FirstName" For="@(() => newStudent.FirstName)" />
+                    <MudTextField Label="Soyadı" T="string" @bind-Value="newStudent.LastName" For="@(() => newStudent.LastName)" />
+                    <MudTextField Label="Email" T="string" @bind-Value="newStudent.Email" For="@(() => newStudent.Email)" />
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">Kayıt</MudButton>
+                </MudCardActions>
+            </MudCard>
+                @if (!string.IsNullOrEmpty(successMessage))
+                {
+                    <MudText Color="Color.Success">@successMessage</MudText>
+                }
+                else if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <MudText Color="Color.Error">@errorMessage</MudText>
+                }
+        </MudItem>
+    </MudGrid>
+</EditForm>
+
+
+@code {
+    private Students newStudent = new Students();
+    private string? successMessage;
+    private string? errorMessage;
+    private IBrowserFile excelFile = null!;
+    [Inject] private ITeacherService StudentService { get; set; } = null!;
+
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            await _studentService.AddStudentAsync(newStudent);
+
+            successMessage = "Öğrenci başarıyla eklendi!";
+            errorMessage = null;
+            newStudent = new Students();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Bir hata oluştu: {ex.Message}";
+            successMessage = null;
+        }
+    }
+
+    private void HandleFileChange(InputFileChangeEventArgs e)
+    {
+        excelFile = e.File;
+    }
+
+    private async Task HandleExcelSubmit()
+    {
+        if (excelFile == null)
+        {
+            errorMessage = "Boş dosya hatası";
+            return;
+        }
+
+        try
+        {
+            await StudentService.UploadExcelAsync(excelFile);
+
+            successMessage = "Öğrenci dosyası başarıyla yüklendi!";
+            errorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Bir hata oluştu: {ex.Message}";
+            successMessage = null;
+        }
+    }
+    }
+}
+ *@

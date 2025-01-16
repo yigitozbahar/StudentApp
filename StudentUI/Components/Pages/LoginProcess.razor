@@ -1,0 +1,34 @@
+﻿@page "/loading"
+@layout StudentUI.Components.Layout.LoginLayout
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<div style="display: flex; justify-content: center; align-items: center; height: 100vh;">
+    
+    <MudText Typo="Typo.h5" Align="Align.Center">
+        Kullanıcı yetkilendirmesi kontrol ediliyor...
+    </MudText>
+</div>
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        await Task.Delay(1000);
+
+        if (user.IsInRole("\"Admin\""))
+        {
+            Navigation.NavigateTo("/userlist", forceLoad: true);
+        }
+        else if (user.IsInRole("\"Teacher\""))
+        {
+            Navigation.NavigateTo("/courses", forceLoad: true);
+        }
+        else if (user.IsInRole("\"Student\""))
+        {
+            Navigation.NavigateTo("/courses", forceLoad: true);
+        }
+    }
+}

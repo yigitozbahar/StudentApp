@@ -1,0 +1,282 @@
+﻿
+@page "/userlist"
+@layout StudentUI.Components.Layout.MainLayout
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Http.Extensions
+@using StudentUI.Service.Abstract
+@using StudentUI.Models
+@using Dialog
+@using System.Net.Http.Headers
+@using System.Security.Claims
+@inject HttpClient Http
+@inject MudBlazor.IDialogService DialogService
+@inject NavigationManager navigationManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@attribute [Authorize(Policy =("AdminOnly"))]
+
+        <MudPaper Style="display: flex; justify-content: center; align-items: center;">
+            <MudItem xs="12" sm="8">
+                <MudTable MultiSelection="true"  @ref="@_table" T="UserInfoDTO" Items="@users" @bind-SelectedItems="selectedUsers"
+                Loading="isLoading" Filter="_quickFilter" RowsPerPage="@rowsPerPage" Breakpoint="Breakpoint.Sm" 
+                LoadingProgressColor="Color.Info">
+                    <ToolBarContent>
+                        <MudStack Row="true" Spacing="3" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                            <MudText Typo="Typo.caption" Style="width: 350px;">
+                                @($"Toplam {users.Count} Kullanıcı Listeleniyor.")
+                            </MudText>
+                            <MudTextField @bind-Value="_searchString"
+                            Placeholder="Kullanıcı Ara"
+                            Adornment="Adornment.Start"
+                            Immediate="true"
+                            AdornmentIcon="@Icons.Material.Filled.Search"
+                            AdornmentColor="Color.Secondary"
+                            IconSize="Size.Medium"
+                            Class="mt-0"
+                            FullWidth="true" />
+                            <MudSpacer />
+                            <MudButton
+                            Color="Color.Error"
+                            Size="Size.Small"
+                            Disabled="@isButtonDisabled"
+                            Style="width: 200px"
+                            OnClick="(() => OpenDeleteBulkDialog(selectedUsers))"
+                            >Toplu Sil</MudButton>
+                        </MudStack>
+                    </ToolBarContent>
+                    <ColGroup>
+                        <col style="width: 60px;" />
+                        <col style="width: 60px;" />
+                        <col />
+                        <col />
+                        <col />
+                        <col style="width: 60px;" />
+                        <col style="width: 60px;" />
+                    </ColGroup>
+                    <HeaderContent>
+                        <SelectColumn T="UserInfoDTO" />
+                        <MudTh><MudTableSortLabel SortBy="new Func<UserInfoDTO, object>(x=>x.Id)">No</MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel SortBy="new Func<UserInfoDTO, object>(x=>x.Name)">İsim</MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel SortBy="new Func<UserInfoDTO, object>(x=>x.Role)">Rol</MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel SortBy="new Func<UserInfoDTO, object>(x=>x.Email)">E-Posta</MudTableSortLabel></MudTh>
+                        <MudTh>Düzenle</MudTh>
+                        <MudTh>Sil</MudTh>
+                    </HeaderContent>
+                    <RowTemplate Context="row">
+                        <MudTh DataLabel="No">@row.Id</MudTh>
+                        <MudTh DataLabel="İsim">@row.Name</MudTh>
+                        <MudTh DataLabel="ROle">@row.Role</MudTh>
+                        <MudTh DataLabel="Email">@row.Email</MudTh>
+                        <MudTh DataLabel="Düzenle">
+                            <MudIconButton 
+                            Icon="@Icons.Material.Outlined.Edit" 
+                            Color="Color.Warning"
+                            OnClick="@(() => OpenEditDialog(row))"
+                            Size="Size.Small">
+                            </MudIconButton>
+                        </MudTh>
+                        <MudTh DataLabel="Sil">
+                            <MudIconButton
+                            Icon="@Icons.Material.Filled.Delete"
+                            Color="Color.Error"
+                            OnClick="@(() => OpenDeleteDialog(row.Id))"
+                            Size="Size.Small">
+                            </MudIconButton>
+                        </MudTh>
+                    </RowTemplate>
+                    <PagerContent>
+                        <MudPagination SelectedChanged="PageChanged" Count="@((_table.GetFilteredItemsCount() + _table.RowsPerPage - 1) / _table.RowsPerPage)" Class="pa-4" />
+                    </PagerContent>
+                </MudTable>
+                <MudStack Row="true" Spacing="1">
+                    <MudButton Variant="Variant.Text" Size="Size.Small" Style="height: 30px">
+                        <MudMenu Icon="@Icons.Material.Filled.ArrowDropDown">
+                            <MudMenuItem OnClick="() => SetRowsPerPage(0)">10</MudMenuItem>
+                            <MudMenuItem OnClick="() => SetRowsPerPage(1)">20</MudMenuItem>
+                            <MudMenuItem OnClick="() => SetRowsPerPage(2)">50</MudMenuItem>
+                            <MudMenuItem OnClick="() => SetRowsPerPage(3)">100</MudMenuItem>
+                        </MudMenu>
+                        @_pageSizeText satır görünüyor.</MudButton>
+                </MudStack>
+            </MudItem>
+        </MudPaper>
+
+
+@code {
+    private List<UserInfoDTO> users = new List<UserInfoDTO>();
+    private List<UserInfoDTO> filteredUsers = new List<UserInfoDTO>();
+    private HashSet<UserInfoDTO> selectedUsers = new HashSet<UserInfoDTO>();
+    private string _searchString = string.Empty;
+    private string _pageSizeText = "10";
+    private string userState;
+    int rowsPerPage = 10;
+    private MudTable<UserInfoDTO> _table;
+    private bool isLoading = true;
+    private bool isButtonDisabled => !selectedUsers.Any();
+    private ClaimsPrincipal currentUser;
+    [CascadingParameter] public Task<AuthenticationState> authState { get; set; }
+    private string? token;
+    [Inject] private IAdminService _adminService{ get; set; } = null!;
+    private Func<UserInfoDTO, bool> _quickFilter => x =>
+        {
+            if (string.IsNullOrWhiteSpace(_searchString))
+                return true;
+
+            if (!string.IsNullOrEmpty(x.Name) && x.Name.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (!string.IsNullOrEmpty(x.Email) && x.Email.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            return false;
+        };
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        var token = await localStorage.GetItemAsync<string>("authToken");
+
+        isLoading = true;
+
+        try
+        {
+            users = await _adminService.GetAllUsersAsync();
+            filteredUsers = users;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Veri alınamadı: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+
+    private void PageChanged(int i)
+    {
+        _table.NavigateTo(i - 1);
+    }
+
+    private async Task OpenDeleteDialog(string Id)
+    {
+        var parameters = new DialogParameters { ["Id"] = Id };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small };
+
+        var dialog = DialogService.Show<DeleteStudentDialog>("Öğrenciyi sil", parameters, options);
+        var result = await dialog.Result;
+
+        if (result is not null && !result.Canceled)
+        {
+            await DeleteStudent(Id);
+        }
+    }
+
+    private async Task DeleteStudent(string Id)
+    {
+        try
+        {
+            await _adminService.DeleteUserAsync(Id);
+            users.RemoveAll(s => s.Id == Id);
+            filteredUsers.RemoveAll(s => s.Id == Id);
+            Snackbar.Add("Öğrenci başarıyla silindi.", MudBlazor.Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Silme işlemi başarısız: {ex.Message}");
+        }
+    }
+
+    private async Task OpenEditDialog(UserInfoDTO user)
+    {
+        var parameters = new DialogParameters { ["user"] = user };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small };
+
+        var dialog = DialogService.Show<EditStudentDialog>("Kişiyi Düzenle", parameters, options);
+        var result = await dialog.Result;
+
+        if (result is not null && !result.Canceled && result.Data is UserInfoDTO updatedUser)
+        {
+            await UpdateStudent(updatedUser);
+        }
+    }
+    private async Task UpdateStudent(UserInfoDTO updatedUser)
+    {
+        try
+        {
+            await _adminService.UpdateUserAsync(updatedUser);
+
+            var index = users.FindIndex(s => s.Id == updatedUser.Id);
+            if (index >= 0)
+            {
+                users[index] = updatedUser;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Güncelleme sırasında hata: {ex.Message}");
+        }
+    }
+
+    private async Task OpenDeleteBulkDialog(HashSet<UserInfoDTO> selectedStudents)
+    {
+        var parameters = new DialogParameters { ["SelectedStudents"] = selectedStudents };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small };
+
+        var dialog = DialogService.Show<DeleteBulkDialog>("Öğrencileri Sil", parameters, options);
+        var result = await dialog.Result;
+
+        if (result is not null && !result.Canceled)
+        {
+            await DeleteBulk(selectedStudents.Select(s => s.Id).ToList());
+        }
+    }
+
+    private async Task DeleteBulk(List<string> selectedStudentIds)
+    {
+        try
+        {
+            if (!selectedStudentIds.Any())
+            {
+                Snackbar.Add("Silmek için öğrenci seçmediniz.", MudBlazor.Severity.Warning);
+                return;
+            }
+
+            await _adminService.DeleteBulkAsync(selectedStudentIds);
+
+            users.RemoveAll(s => selectedStudentIds.Contains(s.Id));
+            filteredUsers.RemoveAll(s => selectedStudentIds.Contains(s.Id));
+
+            Snackbar.Add("Seçilen öğrenciler başarıyla silindi.", MudBlazor.Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("Toplu silme işlemi başarısız oldu.", MudBlazor.Severity.Error);
+        }
+    }
+
+    private void SetRowsPerPage(int id)
+    {
+        switch(id)
+        {
+            case 0:
+                _pageSizeText = "10";
+                rowsPerPage = 10;
+                break;
+            case 1:
+                _pageSizeText = "20";
+                rowsPerPage = 20;
+                break;
+            case 2:
+                _pageSizeText = "50";
+                rowsPerPage = 50;
+                break;
+            case 3:
+                _pageSizeText = "100";
+                rowsPerPage = 100;
+                break;
+        }
+    }
+
+}

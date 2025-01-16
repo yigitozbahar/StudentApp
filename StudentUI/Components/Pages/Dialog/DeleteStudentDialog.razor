@@ -1,0 +1,26 @@
+@using StudentUI.Models
+@using StudentUI.Service.Abstract
+@inject MudBlazor.IDialogService DialogService
+
+<MudDialog MaxWidth="MaxWidth.Small">
+    <TitleContent>Öğrenciyi Sil</TitleContent>
+    <DialogContent>
+        <MudText Typo="Typo.subtitle1">Bu öğrenciyi silmek istediğinizden emin misiniz?</MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel" Color="Color.Primary">Hayır</MudButton>
+        <MudButton OnClick="Submit" Color="Color.Secondary">Evet</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = null!;
+
+    private void Submit()
+    {
+        MudDialog.Close(DialogResult.Ok(Id));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

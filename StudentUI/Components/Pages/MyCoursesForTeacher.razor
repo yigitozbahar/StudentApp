@@ -1,0 +1,96 @@
+﻿@page "/myCourses/teacher"
+@using Microsoft.AspNetCore.Authorization
+@using StudentUI.Service.Abstract
+@using StudentUI.Models
+@using System.Security.Claims
+@inject HttpClient Http
+@inject MudBlazor.ISnackbar Snackbar
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@attribute [Authorize(Policy = ("TeacherOnly"))]
+
+<MudContainer>
+    <div  Class="mb-4 py-2">
+    <MudStack Row="true">
+    <MudText Typo="Typo.h4">Kurslarınız</MudText>
+    <MudButton StartIcon="@Icons.Material.Filled.Add" Variant="Variant.Filled" Color="Color.Secondary" Style="height: 40px; width: 200px;">Yeni Kurs Oluştur</MudButton>
+    </MudStack>
+    </div>
+    <MudGrid>
+        @if (studentCourses == null || studentCourses.Count == 0)
+        {
+            <MudText>Kayıtlı olduğunuz bir kurs bulunmamaktadır.</MudText>
+        }
+        else
+        {
+            @foreach (var course in studentCourses)
+            {
+                <MudItem xs="12" sm="6" md="4">
+                    <MudCard Class="mb-4">
+                        <MudCardHeader>
+                            <CardHeaderContent>
+                                <MudText Typo="Typo.h6">@course.Name</MudText>
+                            </CardHeaderContent>
+                        </MudCardHeader>
+                        <MudCardContent>
+                            <MudText Typo="Typo.body1">
+                                @course.TeacherName
+                            </MudText>
+                            <MudText Typo="Typo.body1">
+                                @course.Description
+                            </MudText>
+                        </MudCardContent>
+                        <MudCardActions>
+                            <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="@(() => GoToDetails(course.Id))">
+                                Detaylar
+                            </MudButton>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            }
+        }
+    </MudGrid>
+</MudContainer>
+
+@code {
+    [Inject] NavigationManager NavigationManager { get; set; }
+    [Inject] private ITeacherService _teacherService { get; set; }
+    private List<CourseDTO> studentCourses = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var id = await GetUserIdFromToken();
+            if (!string.IsNullOrEmpty(id))
+            {
+                studentCourses = await _teacherService.MyCreatedCourses(id);
+            }
+            else
+            {
+                Snackbar.Add("Kullanıcı ID'si alınamadı.", Severity.Error);
+            }
+        }
+        catch
+        {
+            Snackbar.Add("Kayıtlı kurslar alınamadı.", Severity.Error);
+        }
+    }
+
+    private void GoToDetails(int courseId)
+    {
+        NavigationManager.NavigateTo($"/courses/details/{courseId}");
+    }
+
+    private async Task<string?> GetUserIdFromToken()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        var rawId = user.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+
+        var cleanedId = rawId?.Replace("\\", "").Trim('"');
+
+        return cleanedId;
+    }
+}
+

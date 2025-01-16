@@ -1,0 +1,50 @@
+@using StudentUI.Models
+@using StudentUI.Service.Abstract
+@inject MudBlazor.IDialogService DialogService
+
+<MudDialog Style="width: 500px; height: 300px; border-radius: 16px;">
+    <TitleContent>Öğrenci Düzenle</TitleContent>
+    <DialogContent>
+        <MudTextField Label="Adı Soyadı" @bind-Value="user.Name" Required="true" />
+        <MudTextField Label="E-Posta" @bind-Value="user.Email" Required="true" />
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <MudText Typo="Typo.caption" Color="Color.Error">@ErrorMessage</MudText>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel" Color="Color.Secondary">İptal</MudButton>
+        <MudButton OnClick="Submit" Color="Color.Primary">Kaydet</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public UserInfoDTO user { get; set; } = new UserInfoDTO();
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = null!;
+    private string ErrorMessage { get; set; } = string.Empty;
+
+    private void Cancel() => MudDialog.Cancel();
+    private void Submit()
+    {
+        if (string.IsNullOrWhiteSpace(user.Name) ||
+            string.IsNullOrWhiteSpace(user.Email))
+        {
+            ErrorMessage = "Lütfen tüm alanları doldurun.";
+            return;
+        }
+
+        try
+        {
+            if (!user.Email.Contains("@"))
+            {
+                throw new Exception("Geçersiz e-posta adresi.");
+            }
+
+            MudDialog.Close(DialogResult.Ok(user));
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+}

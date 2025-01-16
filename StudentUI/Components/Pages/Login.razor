@@ -1,0 +1,128 @@
+﻿@page "/"
+@layout StudentUI.Components.Layout.LoginLayout
+@using Microsoft.AspNetCore.Http
+@using StudentUI.Models
+@using MudBlazor
+@using StudentUI.Service.Abstract
+@using StudentUI.Utils
+@using System.Security.Claims
+@using System.IdentityModel.Tokens.Jwt
+@inject HttpClient Http
+@inject NavigationManager navigationManager
+@inject Blazored.LocalStorage.ILocalStorageService localStorage
+@inject IKeyInterceptorService KeyInterceptorFactory
+
+<MudCard Class="mt-5" Style="max-width: 400px; margin: auto; padding: 20px;" Elevation="4">
+	<MudText Typo="Typo.h5" Align="Align.Center">Kullanıcı Girişi</MudText>
+	<MudCardContent @onkeypress="Enter">
+		<MudTextField @bind-Value="model.Email" Label="Email" For="@(() => model.Email)" Margin="Margin.Dense" InputType="@InputType.Email" />
+		<MudTextField @bind-Value="model.Password" Label="Şifre" For="@(() => model.Password)" Margin="Margin.Dense"
+		InputType="@InputType.Password" />
+		<MudCardActions>
+			<MudButton ButtonType="ButtonType.Submit" Disabled="@_processing" Variant="Variant.Filled" Color="Color.Primary" Class="mt-4" FullWidth="false" @onclick="HandleValidSubmit">
+				@if (_processing)
+				{
+					<MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+					<MudText Class="ms-2">Giriş Yap</MudText>
+				}
+				else
+				{
+					<MudText>Giriş Yap</MudText>
+				}
+			</MudButton>
+			<MudSpacer />
+			<MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Inherit" Class="mt-4" FullWidth="false" @onclick="RegisterSubmit">Kayıt Ol</MudButton>
+		</MudCardActions>
+	</MudCardContent>
+	<MudText Typo="Typo.body2"
+	Align="Align.Center"
+	Color="@color">
+		@errorMessage
+	</MudText>
+</MudCard>
+
+
+@code {
+	private string errorMessage = string.Empty;
+	private MudForm form;
+	private MudBlazor.Color color;
+	private UserLogin model = new UserLogin();
+	private IKeyInterceptorService _keyInterceptor;
+	private bool _processing = false;
+	private string? token;
+
+	[Inject] HttpClient _httpClient { get; set; }
+
+	[Inject] private ILoginService _loginService { get; set; } = null!;
+
+	[Inject] AuthenticationStateProvider AuthenticationStateProvider { get; set; }
+
+	private async Task HandleValidSubmit()
+	{
+		_processing = true;
+
+		var isAuthenticated = await _loginService.Login(model.Email, model.Password);
+
+
+		if (isAuthenticated.Success == true)
+		{
+			await localStorage.SetItemAsync("authToken", isAuthenticated.Token);
+			await localStorage.SetItemAsync("email", model.Email);
+			await localStorage.SetItemAsync("role", isAuthenticated.Role);
+
+			var handler = new JwtSecurityTokenHandler();
+			var jwtToken = handler.ReadJwtToken(isAuthenticated.Token);
+
+			var id = jwtToken.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+			if (!string.IsNullOrEmpty(id))
+			{
+				await localStorage.SetItemAsync("id", id);
+			}
+
+
+			await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+			((AuthStateProvider)AuthenticationStateProvider).NotifyUserLogin(isAuthenticated.Token, model.Email);
+
+			_httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", isAuthenticated.Token);
+
+			color = Color.Success;
+			errorMessage = isAuthenticated.Message;
+
+			navigationManager.NavigateTo("/loading");
+
+		}
+		else
+		{
+			color = Color.Error;
+			errorMessage = isAuthenticated.Message;
+
+			_processing = false;
+		}
+	}
+
+	public async void Enter(KeyboardEventArgs e)
+	{
+		if (e.Code == "Enter" || e.Code == "NumpadEnter")
+		{
+			HandleValidSubmit();
+		}
+	}
+
+
+	private async Task RegisterSubmit()
+	{
+		navigationManager.NavigateTo("/register");
+	}
+
+	protected override void OnInitialized()
+	{
+		base.OnInitialized();
+		#if DEBUG
+			{
+			model.Email = "admin@example.com";
+			model.Password = "123456";
+			}
+		#endif
+	}
+}
