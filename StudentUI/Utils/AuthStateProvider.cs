@@ -1,6 +1,9 @@
 ﻿using Blazored.LocalStorage;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.Circuits;
+using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.Json;
@@ -33,10 +36,17 @@ namespace StudentUI.Utils
                 }
                 //_httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiToken);
 
-                string email = await _localStorageService.GetItemAsStringAsync("email");
-                string role = await _localStorageService.GetItemAsStringAsync("role");
-                string id = await _localStorageService.GetItemAsStringAsync("id");
-                var claims = new[] { new Claim(ClaimTypes.Email, email), new Claim(ClaimTypes.Role, role), new Claim(ClaimTypes.NameIdentifier, id) };
+                var claims = new List<Claim>();
+
+                AddIfPresent(claims, ClaimTypes.Email, await _localStorageService.GetItemAsStringAsync("email"));
+                AddIfPresent(claims, ClaimTypes.Role, await _localStorageService.GetItemAsStringAsync("role"));
+                AddIfPresent(claims, ClaimTypes.NameIdentifier, await _localStorageService.GetItemAsStringAsync("id"));
+
+                if (!claims.Any())
+                {
+                    return anonymous;
+                }
+
                 var identity = new ClaimsIdentity(claims, "jwtAuthType");
                 var principal = new ClaimsPrincipal(identity);
 
@@ -72,7 +82,19 @@ namespace StudentUI.Utils
         {
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            var claims = new[] { new Claim(ClaimTypes.Email, email)};
+            JwtSecurityToken? jwtToken = null;
+
+            try
+            {
+                jwtToken = new JwtSecurityTokenHandler().ReadJwtToken(token);
+            }
+            catch
+            {
+                // Token parse edilemezse email ile devam edilecek.
+            }
+
+            var claims = jwtToken?.Claims ?? new[] { new Claim(ClaimTypes.Email, email) };
+
             var identity = new ClaimsIdentity(claims, "jwtAuthType");
             var principal = new ClaimsPrincipal(identity);
 
@@ -84,9 +106,31 @@ namespace StudentUI.Utils
         {
             _localStorageService.RemoveItemAsync("authToken");
             _localStorageService.RemoveItemAsync("email");
+            _localStorageService.RemoveItemAsync("role");
+            _localStorageService.RemoveItemAsync("id");
 
             var authState = Task.FromResult(anonymous);
             NotifyAuthenticationStateChanged(authState);
+        }
+
+        private static void AddIfPresent(ICollection<Claim> claims, string claimType, string? rawValue)
+        {
+            var value = CleanStoredString(rawValue);
+
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                claims.Add(new Claim(claimType, value));
+            }
+        }
+
+        private static string? CleanStoredString(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return null;
+            }
+
+            return value.Replace("\\", string.Empty).Trim('"');
         }
     }
 }
